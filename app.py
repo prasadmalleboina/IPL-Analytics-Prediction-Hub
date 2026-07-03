@@ -20,18 +20,24 @@ st.markdown("Predict the final IPL score using Machine Learning")
 st.sidebar.title("About Project")
 
 st.sidebar.info("""
-IPL Score Prediction using Machine Learning
+🏏 IPL Score Prediction using Machine Learning
 
-Model: Decision Tree Regressor
-Dataset: IPL Ball-by-Ball Dataset
+Model:
+Random Forest Regressor
 
-Developed for College Project
+Features:
+10 Engineered Features
+
+Dataset:
+IPL Ball-by-Ball Dataset
+
+Developed by:
+Malleboina Prasad
 """)
 
-# Teams List
+# Teams
 teams = list(team_encoder.classes_)
 
-# Team Selection
 batting_team = st.selectbox(
     "Select Batting Team",
     teams
@@ -42,12 +48,11 @@ bowling_team = st.selectbox(
     teams
 )
 
-# Validation
 if batting_team == bowling_team:
     st.error("❌ Batting Team and Bowling Team cannot be the same.")
     st.stop()
 
-# Match Situation
+# Inputs
 st.subheader("🏏 Match Situation")
 
 current_score = st.number_input(
@@ -73,11 +78,10 @@ overs = st.number_input(
 
 balls = st.selectbox(
     "Balls",
-    [0, 1, 2, 3, 4, 5]
+    [0,1,2,3,4,5]
 )
 
-# Same format as training data
-over_ball = overs + (balls / 10)
+over_ball = overs + (balls/10)
 
 runs_last_5 = st.number_input(
     "Runs in Last 5 Overs",
@@ -93,6 +97,16 @@ wickets_last_5 = st.slider(
     1
 )
 
+# -----------------------------
+# NEW FEATURES
+# -----------------------------
+
+current_run_rate = round(current_score / over_ball, 2)
+
+overs_remaining = round(20 - over_ball, 1)
+
+wickets_remaining = 10 - current_wickets
+
 # Prediction
 if st.button("Predict Final Score"):
 
@@ -100,21 +114,32 @@ if st.button("Predict Final Score"):
     bowling_team_enc = team_encoder.transform([bowling_team])[0]
 
     input_df = pd.DataFrame({
-        "batting_team": [batting_team_enc],
-        "bowling_team": [bowling_team_enc],
-        "current_score": [current_score],
-        "current_wickets": [current_wickets],
-        "over_ball": [over_ball],
-        "runs_last_5": [runs_last_5],
-        "wickets_last_5": [wickets_last_5]
+        "batting_team":[batting_team_enc],
+        "bowling_team":[bowling_team_enc],
+        "current_score":[current_score],
+        "current_wickets":[current_wickets],
+        "over_ball":[over_ball],
+        "runs_last_5":[runs_last_5],
+        "wickets_last_5":[wickets_last_5],
+        "current_run_rate":[current_run_rate],
+        "overs_remaining":[overs_remaining],
+        "wickets_remaining":[wickets_remaining]
     })
 
     prediction = model.predict(input_df)
 
-    st.success(
-        f"🏏 Predicted Final Score: {int(prediction[0])}"
-    )
+    pred = int(prediction[0])
+
+    st.success(f"🏏 Predicted Final Score : {pred}")
+
+    st.info(f"📊 Expected Score Range : {pred-5} to {pred+5}")
+
+    st.metric("Current Run Rate", current_run_rate)
+
+    st.metric("Overs Remaining", overs_remaining)
+
+    st.metric("Wickets Remaining", wickets_remaining)
 
 # Footer
 st.markdown("---")
-st.markdown("Developed by Malleboina Prasad")
+st.markdown("Developed by **Malleboina Prasad**")
